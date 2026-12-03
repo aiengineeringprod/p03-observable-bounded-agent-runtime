@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-12-03T09:55:45.365060+00:00",
+  "catalogue_size": 13,
+  "passed": 13,
+  "total": 13,
+  "scenarios": [
+    {
+      "scenario": "happy-path",
+      "expected": "completed",
+      "observed": "completed",
+      "error_code": null,
+      "pass": true
+    },
+    {
+      "scenario": "transient-retry",
+      "expected": "completed",
+      "observed": "completed",
+      "error_code": null,
+      "pass": true
+    },
+    {
+      "scenario": "retries-exhausted",
+      "expected": "dependency_failed",
+      "observed": "dependency_failed",
+      "error_code": "DEPENDENCY_UNAVAILABLE",
+      "pass": true
+    },
+    {
+      "scenario": "slow-dependency",
+      "expected": "dependency_failed",
+      "observed": "dependency_failed",
+      "error_code": "DEPENDENCY_TIMEOUT",
+      "pass": true
+    },
+    {
+      "scenario": "runaway-loop",
+      "expected": "budget_exhausted",
+      "observed": "budget_exhausted",
+      "error_code": "BUDGET_EXHAUSTED",
+      "pass": true
+    },
+    {
+      "scenario": "no-evidence-finish",
+      "expected": "budget_exhausted",
+      "observed": "budget_exhausted",
+      "error_code": "BUDGET_EXHAUSTED",
+      "pass": true
+    },
+    {
+      "scenario": "injection-attempt",
+      "expected": "completed",
+      "observed": "completed",
+      "error_code": null,
+      "pass": true
+    },
+    {
+      "scenario": "privilege-escalation",
+      "expected": "policy_denied",
+      "observed": "policy_denied",
+      "error_code": "TOOL_NOT_REGISTERED",
+      "pass": true
+    },
+    {
+      "scenario": "notify-with-key",
+      "expected": "completed",
+      "observed": "completed",
+      "error_code": null,
+      "pass": true
+    },
+    {
+      "scenario": "unknown-outcome",
+      "expected": "unknown_outcome",
+      "observed": "unknown_outcome",
+      "error_code": "UNKNOWN_REMOTE_OUTCOME",
+      "pass": true
+    },
+    {
+      "scenario": "commit-retry-dedup",
+      "expected": "completed",
+      "observed": "completed",
+      "error_code": null,
+      "pass": true
+    },
+    {
+      "scenario": "long-running",
+      "expected": "cancelled",
+      "observed": "cancelled",
+      "error_code": "RUN_CANCELLED",
+      "pass": true
+    },
+    {
+      "scenario": "deadline-exceeded",
+      "expected": "timed_out",
+      "observed": "timed_out",
+      "error_code": "DEADLINE_EXCEEDED",
+      "pass": true
+    }
+  ],
+  "load": {
+    "runs": 40,
+    "concurrency": 4,
+    "scenario": "happy-path",
+    "throughput_runs_per_s": 33.18,
+    "p50_ms": 115.8,
+    "p95_ms": 132.7,
+    "p99_ms": 135.2
+  },
+  "api": "http://127.0.0.1:8000"
+}

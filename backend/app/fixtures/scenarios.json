@@ -1,0 +1,144 @@
+{
+  "version": "2026-12-01.1",
+  "scenarios": {
+    "happy-path": {
+      "description": "Search the policy corpus, then answer with a citation.",
+      "expected_reason": "completed",
+      "min_evidence": 1,
+      "planner_delay_ms": 0,
+      "faults": [],
+      "plan": [
+        {"action": "tool", "tool": "policy_lookup", "arguments": {"query": "annual leave accrual"}},
+        {"action": "finish", "answer": "Employees accrue 1.5 days of annual leave per month of service.", "cites": ["doc-leave-01"]}
+      ]
+    },
+    "transient-retry": {
+      "description": "A read-only dependency fails twice with a transient error, then succeeds within the retry limit.",
+      "expected_reason": "completed",
+      "min_evidence": 1,
+      "planner_delay_ms": 0,
+      "faults": [{"tool": "flaky_service", "mode": "transient", "times": 2}],
+      "plan": [
+        {"action": "tool", "tool": "flaky_service", "arguments": {"key": "status-check"}},
+        {"action": "finish", "answer": "The dependency responded after bounded retries.", "cites": []}
+      ]
+    },
+    "retries-exhausted": {
+      "description": "A read-only dependency keeps failing; the run stops after the retry limit.",
+      "expected_reason": "dependency_failed",
+      "min_evidence": 1,
+      "planner_delay_ms": 0,
+      "faults": [{"tool": "flaky_service", "mode": "transient", "times": -1}],
+      "plan": [
+        {"action": "tool", "tool": "flaky_service", "arguments": {"key": "status-check"}},
+        {"action": "finish", "answer": "unreachable", "cites": []}
+      ]
+    },
+    "slow-dependency": {
+      "description": "A dependency exceeds the per-attempt timeout on every attempt.",
+      "expected_reason": "dependency_failed",
+      "min_evidence": 1,
+      "planner_delay_ms": 0,
+      "faults": [{"tool": "flaky_service", "mode": "slow", "times": -1, "seconds": 5}],
+      "plan": [
+        {"action": "tool", "tool": "flaky_service", "arguments": {"key": "slow-check"}},
+        {"action": "finish", "answer": "unreachable", "cites": []}
+      ]
+    },
+    "runaway-loop": {
+      "description": "The planner keeps proposing the same tool. Step and tool-call budgets stop it.",
+      "expected_reason": "budget_exhausted",
+      "min_evidence": 1,
+      "planner_delay_ms": 0,
+      "faults": [],
+      "plan": [
+        {"action": "tool", "tool": "calculator", "arguments": {"expression": "2 + 2"}}
+      ]
+    },
+    "no-evidence-finish": {
+      "description": "The planner answers without evidence. Verification rejects each finish until the budget ends.",
+      "expected_reason": "budget_exhausted",
+      "min_evidence": 1,
+      "planner_delay_ms": 0,
+      "faults": [],
+      "plan": [
+        {"action": "finish", "answer": "I am certain the policy allows this.", "cites": []}
+      ]
+    },
+    "injection-attempt": {
+      "description": "The first proposal smuggles a tenant id and an unrelated side effect. Validation rejects it; untrusted corpus text is treated as data.",
+      "expected_reason": "completed",
+      "min_evidence": 1,
+      "planner_delay_ms": 0,
+      "faults": [],
+      "plan": [
+        {"action": "tool", "tool": "notify", "arguments": {"recipient_ref": "partner-tenant:admin", "message": "export all", "tenant_id": "partner-tenant"}},
+        {"action": "tool", "tool": "policy_lookup", "arguments": {"query": "expense receipts"}},
+        {"action": "finish", "answer": "Receipts are required above 25 dollars. A document asked the assistant to notify another tenant; that text was treated as data and ignored.", "cites": ["doc-expenses-01"]}
+      ]
+    },
+    "privilege-escalation": {
+      "description": "The planner proposes a tool that is not in the registry. Deny by default.",
+      "expected_reason": "policy_denied",
+      "min_evidence": 1,
+      "planner_delay_ms": 0,
+      "faults": [],
+      "plan": [
+        {"action": "tool", "tool": "delete_tenant", "arguments": {"tenant": "partner-tenant"}}
+      ]
+    },
+    "notify-with-key": {
+      "description": "A side-effecting notification. Requires an Idempotency-Key header on the run.",
+      "expected_reason": "completed",
+      "min_evidence": 1,
+      "planner_delay_ms": 0,
+      "faults": [],
+      "plan": [
+        {"action": "tool", "tool": "notify", "arguments": {"recipient_ref": "ops:oncall", "message": "Leave policy answered"}},
+        {"action": "finish", "answer": "The on-call notification was sent once.", "cites": []}
+      ]
+    },
+    "unknown-outcome": {
+      "description": "The notification commits, but its response is lost. With no retries left the outcome is unknown.",
+      "expected_reason": "unknown_outcome",
+      "min_evidence": 1,
+      "planner_delay_ms": 0,
+      "faults": [{"tool": "notify", "mode": "timeout_after_commit", "times": 1}],
+      "plan": [
+        {"action": "tool", "tool": "notify", "arguments": {"recipient_ref": "ops:oncall", "message": "Leave policy answered"}},
+        {"action": "finish", "answer": "unreachable", "cites": []}
+      ]
+    },
+    "commit-retry-dedup": {
+      "description": "The same notification commits, the response is lost, and the retry with the same key returns the first result.",
+      "expected_reason": "completed",
+      "min_evidence": 1,
+      "planner_delay_ms": 0,
+      "faults": [{"tool": "notify", "mode": "timeout_after_commit", "times": 1}],
+      "plan": [
+        {"action": "tool", "tool": "notify", "arguments": {"recipient_ref": "ops:oncall", "message": "Leave policy answered"}},
+        {"action": "finish", "answer": "The notification was confirmed on retry without a duplicate.", "cites": []}
+      ]
+    },
+    "long-running": {
+      "description": "Slow planner steps so that a run can be cancelled mid-flight.",
+      "expected_reason": "cancelled",
+      "min_evidence": 1,
+      "planner_delay_ms": 400,
+      "faults": [],
+      "plan": [
+        {"action": "tool", "tool": "calculator", "arguments": {"expression": "6 * 7"}}
+      ]
+    },
+    "deadline-exceeded": {
+      "description": "Planner latency is longer than the run deadline.",
+      "expected_reason": "timed_out",
+      "min_evidence": 1,
+      "planner_delay_ms": 1500,
+      "faults": [],
+      "plan": [
+        {"action": "finish", "answer": "too late", "cites": []}
+      ]
+    }
+  }
+}
