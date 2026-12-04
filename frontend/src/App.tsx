@@ -7,6 +7,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import Knowledge from "./Knowledge";
 import Quiz from "./Quiz";
+import BookLink from "./BookLink";
 import { BudgetPanel, RunTimeline, TraceWaterfall } from "./RunTimeline";
 import {
   describeOutcome, formatMs, formatReason, formatStatus, inRange, shortId, validatePurpose, validateTask,
@@ -16,7 +17,7 @@ import type {
   ApiOperation, AuditEvent, OpsSummary, Reason, Run, ScenarioInfo, Session, ToolInfo, Trace,
 } from "./types";
 
-const KNOWLEDGE_PAGES = ["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
+const KNOWLEDGE_PAGES = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
 const WRITER_ROLES = ["operator", "steward"];
 const DEFAULT_LIMITS = { step: 8, toolCalls: 4, tokens: 4000, deadline: 10, retries: 2 };
 
@@ -369,6 +370,7 @@ export default function App() {
         </section>}
 
         {KNOWLEDGE_PAGES.includes(page) && page !== "API Explorer" && <Knowledge page={page} module={module} setModule={setModule} source={source} />}
+        {page === "From the Book" && <BookLink />}
         {page === "Check My Understanding" && <Quiz />}
         <footer><span>P03 / Observable Bounded Agent Runtime</span><span>Learning project. Fixture planner by default. No production certification.</span></footer>
       </main>
