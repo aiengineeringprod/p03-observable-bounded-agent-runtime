@@ -1,5 +1,45 @@
 # Verification
 
+## Current fixture Compose/browser release
+
+Run date: 2026-12-05. Namespace: `ci-p03-ffdeb63936a9`.
+Source SHA-256: `123f38da69991e79658d8e84a2ae27d85c1d0e8e6c6e27e9712d1d51fdf3c25c`.
+The fingerprint matched before/after verification.
+
+| Check | Result |
+|---|---|
+| Compose configuration, image builds and readiness | passed |
+| Backend tests | **94 passed, zero skipped** |
+| Frontend tests, type check and production build | **19 passed, zero skipped** |
+| Chromium end-to-end flows | **2 passed, zero skipped** |
+| Public readiness, OpenAPI and Swagger | passed; **13 paths** |
+| Working screenshots | **9 refreshed** |
+| Owned stack and temporary-volume cleanup | passed |
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p03 --browser
+```
+
+The initial container browser run exposed a blank-screen regression: six Knowledge
+Base labels indexed five icons. Menu labels and icons now share one configuration
+entry, removing positional coupling. A focused component regression test verifies
+the connection form and all six menu items render together.
+
+Browser evidence covers a verified happy-path answer, tool trace, two bounded
+retries, a runaway loop stopped at four tool calls, history, Operations, Code
+Explained and the live API Explorer. The phone-width test enforces at most 1 px
+horizontal overflow.
+[JSON/log evidence](../../../quality/ci-checks/p03-browser-release/results.json)
+and the [working run-lab screenshot](screenshots/run-lab.png) are retained;
+all nine README-linked captures now come from this container run.
+
+This is fixture working-tree evidence, not a clean checkout, hosted Actions or
+live Azure verification. Existing databases/volumes were preserved. The trace UI
+reads the application's evidence; external collector queries, fresh load benchmarks,
+live model/deployment and independent acceptance remain unverified.
+
+## Historical native evidence
+
 Run date: 2026-12-03. Environment: macOS (Darwin), Python 3.11 venv, Node 26, PostgreSQL 17.11 (native, port 55433).
 
 ## What ran and what did not

@@ -12,9 +12,8 @@ curl -s http://127.0.0.1:5203/health/ready   # proxied to the API: {"status":"re
 Use `P03_OPERATOR_KEY` from `.env` to start runs, or `P03_READER_KEY` to read them. Tests:
 `docker compose --profile test run --rm tests` and `docker compose --profile test run --rm ui-tests`.
 
-> **Verification status:** in this build the Docker engine did not respond, so `docker compose` was **not run**.
-> The stack was verified natively instead (backend on port 8000, UI preview on port 5203, PostgreSQL 17).
-> See [docs/verification.md](docs/verification.md) for exactly what ran.
+> The original build ran natively while Docker was unavailable. Newer isolated
+> fixture Compose/browser results are recorded separately in [the verification report](docs/verification.md).
 
 ## Screenshots
 
@@ -113,12 +112,12 @@ The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull request
 pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
 and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
 and Swagger through the UI proxy.
-Browser scenarios are not part of this project's baseline CI gate.
+This project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
 
 Run the same checks from this project directory:
 
 ```bash
-python3 .github/scripts/compose_ci.py --project-id p03
+python3 .github/scripts/compose_ci.py --project-id p03 --browser
 ```
 
 CI generates temporary credentials from `.env.example`; it does not read or
